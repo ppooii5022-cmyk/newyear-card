@@ -11,6 +11,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 :focus-visible{outline:3px solid #fff;outline-offset:4px}
 img{display:block;-webkit-user-drag:none;user-select:none}
 .sky{position:fixed;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:.32}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 main{position:fixed;inset:0;display:grid;place-items:center;padding-bottom:64px}
 .stage{position:relative;width:calc(1670*var(--u));height:calc(2212*var(--u));perspective:calc(5200*var(--u));transform:translateY(-25%) scale(var(--cs));transform-origin:50% 75%;transition:transform 1.5s cubic-bezier(.6,0,.2,1)}
 .open .stage{transform:none}
@@ -29,12 +30,19 @@ main{position:fixed;inset:0;display:grid;place-items:center;padding-bottom:64px}
 .s{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u))}
 #fp{transform-origin:49.9% 50.5%}#fl{transform-origin:28% 95%}#fr{transform-origin:71.5% 95.5%}#mo{visibility:hidden}#mo.up{animation:bob 3.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5%) rotate(-2deg)}}
+.x .front{display:none}
+.stage:not(.y) #sky2 .st,.stage:not(.y) #read .st,.open .front *{animation-play-state:paused}
 .hop{transform-origin:50% 100%;animation:hop 3s 2.6s infinite}
 @keyframes hop{0%,62%,100%{transform:none}67%{transform:scale(1.05,.92)}76%{transform:translateY(-34%) scale(.98,1.03)}85%{transform:scale(1.05,.93)}92%{transform:none}}
 .st{stroke:#fff;stroke-width:3.2;stroke-linecap:round;animation:tw 2.6s ease-in-out infinite}
+.st.bl{stroke:#4ea5db;stroke-width:3}
 @keyframes tw{50%{transform:scale(.55) rotate(45deg);opacity:.5}}
-.play{position:absolute;left:0;top:50%;width:100%;height:50%;opacity:0;visibility:hidden;transition:opacity .25s}
-.x .play{opacity:1;visibility:visible}
+.play{position:absolute;left:0;top:50%;width:100%;height:50%;opacity:.001;pointer-events:none}
+.x .play{opacity:1;pointer-events:auto}
+.stage:not(.x) #go{visibility:hidden}
+.grp{position:absolute;inset:0;transform-origin:50% 95%;pointer-events:none}
+.grp{will-change:transform}.x .grp{animation:pop .95s .25s cubic-bezier(.3,.1,.3,1) both}
+@keyframes pop{0%{transform:translateY(6%) scale(.35,0);opacity:0}12%{opacity:1}45%{transform:translateY(-5%) scale(1.02,1.14)}66%{transform:scale(1.01,.9)}84%{transform:scale(1,1.04)}100%{transform:none;opacity:1}}
 .play .s{will-change:transform}
 #plank{transform-origin:50% 86%}#sl,#sr{transform-origin:50% 96%}
 #go{position:absolute;left:3%;right:3%;top:66%;height:32%}
@@ -72,8 +80,9 @@ dialog button.q{background:none;color:var(--night);margin-top:6px}
 <svg class="sky" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <path d="M60 150h190a17 17 0 0 1 0 34H140a17 17 0 0 0 0 34h170M700 90h180a17 17 0 0 1 0 34H780a17 17 0 0 0 0 34h230M640 900h200a17 17 0 0 1 0 34H720a17 17 0 0 0 0 34h110M-10 800h180a17 17 0 0 1 0 34H60a17 17 0 0 0 0 34h200M330 60h120a14 14 0 0 1 0 28h-60"/>
 <path d="M420 190v28m-14-14h28m-24-10 20 20m0-20-20 20M580 820v28m-14-14h28m-24-10 20 20m0-20-20 20M350 930v22m-11-11h22m-19-8 16 16m0-16-16 16M610 50v22m-11-11h22m-19-8 16 16m0-16-16 16"/></svg>
+<canvas id="snow" aria-hidden="true"></canvas>
 <main><div class="stage" id="stage"><div class="rise">
- <div class="half inner"></div>
+ <div class="half inner" id="sky2"></div>
  <div class="half flap">
   <button class="face front" id="open" aria-label="2027 붉은 양의 해 연하장 열기">
    <span id="stars"></span>
@@ -86,11 +95,12 @@ dialog button.q{background:none;color:var(--night);margin-top:6px}
   </button>
   <button class="face back" id="read" tabindex="-1" aria-label="편지 크게 보고 이름 쓰기"></button>
  </div></div>
- <div class="play">
+ <div class="play"><div class="grp" id="grp">
+  <img class="s" style="--x:736.3;--y:954.8;--w:193.7" src="pouch.webp" alt="">
   <img class="s" id="plank" style="--x:120;--y:907;--w:1425" src="plank.webp" alt="">
   <img class="s" id="sl" style="--x:165;--y:770;--w:185" src="sl.webp" alt="">
   <img class="s" id="sr" style="--x:1315;--y:770;--w:182" src="sr.webp" alt="">
-  <button id="go" aria-label="양을 눌러 담장 넘기, 소개 영상으로 이동"></button>
+  </div><button id="go" aria-label="양을 눌러 담장 넘기, 소개 영상으로 이동"></button>
   <img class="s" id="lp" style="--x:70;--y:704;--w:375" src="leap.webp" alt="">
  </div></div></main>
 <div class="hint"><span class="a">연하장을 눌러 열어 보세요</span><button class="b q" id="read2">편지에 이름 쓰기</button><button class="b" id="go2">담장 너머 이야기 보기</button></div>
@@ -101,12 +111,18 @@ dialog button.q{background:none;color:var(--night);margin-top:6px}
 /* 영상이 완성되면 파일 이름을 적으세요. 예: 'intro.mp4' */
 const VIDEO='';
 const $=i=>document.getElementById(i),B=document.body,st=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let U=.22;
 const fit=()=>{const w=Math.min(innerWidth*.94,(innerHeight-104)*1670/2212,820),c=Math.min(innerWidth*.94,(innerHeight-120)*1.51,940)/w;
- st.style.setProperty('--u',w/1670+'px');st.style.setProperty('--cs',c);
+ U=w/1670;st.style.setProperty('--u',U+'px');st.style.setProperty('--cs',c);
  /* 안내 글과 버튼을 카드 바로 아래에 */
  const h=document.querySelector('main').clientHeight,m=(h-64)/2,S=w*2212/1670,put=(n,y)=>B.style.setProperty(n,Math.min(y,h-60)+'px');
  put('--ta',m+c*S/4+22);put('--tb',m+S/2+22)};fit();addEventListener('resize',fit);
-$('stars').innerHTML=[[1343,157,24],[1581,297,20],[747,376,19],[197,424,19],[1265,516,18]].map(([x,y,r],i)=>`<svg class="s st" style="--x:${x-r*1.1};--y:${y-r*1.1};--w:${r*2.2};animation-delay:${-i*.7}s" viewBox="-17 -17 34 34"><path d="M0-15V15M-15 0H15M-10-10 10 10M10-10-10 10"/></svg>`).join('');
+/* 반짝이는 별: 표지, 안쪽 하늘, 편지지 */
+const BLUE=[[160,143,34],[1477,143,34],[1546.5,356,23]],
+ tw=(A,c)=>A.map(([x,y,r],i)=>`<svg class="s st ${c}" style="--x:${x-r*1.1};--y:${y-r*1.1};--w:${r*2.2};animation-delay:${-i*.7}s" viewBox="-17 -17 34 34"><path d="M0-15V15M-15 0H15M-10-10 10 10M10-10-10 10"/></svg>`).join('');
+$('stars').innerHTML=tw([[1343,157,24],[1581,297,20],[747,376,19],[197,424,19],[1265,516,18]],'');
+$('sky2').innerHTML=tw([[128,92,21],[1059.4,98.9,28],[575,232,27],[1557.6,240.8,28]],'');
+$('read').innerHTML=tw(BLUE,'bl');
 const L=[[428,533],[547,683],[572,492],[547,452],[265,349],[439,411],[299,450]],
 T=['잠이 오지 않는 밤, 양을 한 마리씩 세어 본 적 있나요? 올해는 잠들려고 세던 양 대신, 꿈을 향해 뛰어오르는 양을 세어 봐요.','옛날 설날에는 담장 너머 세상을 보려고 널을 높이 뛰었대요. 혼자서는 높이 오를 수 없어서, 서로 널을 굴러 주면서요.','올해 넘고 싶은 담장은 무엇인가요? 한 마리씩, 한 걸음씩 — 제가 널을 굴러 줄게요.','담장 너머 풍경이 어땠는지, 꼭 들려주세요.'];
 $('lines').innerHTML=[[0,1],[2,3],[4,5],[6]].map((g,k)=>`<p role="img" aria-label="${T[k]}">`+g.map(i=>[0,1].map(j=>`<img src="t${i}${j}.webp" alt="" style="width:${LW(i,j)}%">`).join('')).join('')+'</p>').join('');
@@ -140,21 +156,21 @@ function stop(){cancelAnimationFrame(fraf);clearTimeout(wait)}
 function intro(d){stop();
  if(calm){pose(L0);tilt(0);seat($('fl'),LF,0);seat($('fr'),RF,0);return}
  pose(0);wait=setTimeout(()=>{const s=performance.now();(function f(n){pose(Math.max(0,n-s));fraf=requestAnimationFrame(f)})(s)},d)}
-let mode='closed',raf=0,t0=0;
-const A=4,D=570*Math.sin(A*Math.PI/180),H=135,PH=820,E=x=>x<0?0:x>1?1:x*x*(3-2*x);
-const u=()=>st.clientWidth/1670;
+let yt=0,mode='closed',raf=0,t0=0;
+const A=4,D=570*Math.sin(A*Math.PI/180),H=236,PH=980,E=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const u=()=>U;
 function put(el,x,y,r){el.style.transform=`translate(${x*u()}px,${y*u()}px) rotate(${r}deg)`}
 function rock(n){ if(mode!=='open')return;
- const p=((n-t0)/PH)%2,k=p<1?-1:1,t=p%1,a=k*A*(2*E(t/.17)-1),air=D*(1-2*t)-4*H*t*(1-t),sq=-a;
+ const p=(Math.max(0,n-t0)/PH)%2,k=p<1?-1:1,t=p%1,a=k*A*(2*E(t/.17)-1),air=D*(1-2*t)-4*H*t*(1-t),sq=-a;
  $('plank').style.transform=`rotate(${a}deg)`;
  const gy=570*Math.sin(a*Math.PI/180);
  if(k<0){put($('sr'),0,Math.min(air,gy),-6*Math.sin(Math.PI*t));put($('sl'),0,-gy,a)}
  else{put($('sl'),0,Math.min(air,-gy),6*Math.sin(Math.PI*t));put($('sr'),0,gy,a)}
  raf=requestAnimationFrame(rock)}
-function open(){ if(mode!=='closed')return;mode='opening';B.classList.add('open');
- setTimeout(()=>{mode='open';stop();st.classList.add('x');B.classList.add('x');$('read').tabIndex=0;$('open').tabIndex=-1;t0=performance.now();
+function open(){ if(mode!=='closed')return;mode='opening';stop();B.classList.add('open');
+ setTimeout(()=>{mode='open';stop();st.classList.add('x');B.classList.add('x');$('read').tabIndex=0;$('open').tabIndex=-1;t0=performance.now()+1250;yt=setTimeout(()=>st.classList.add('y'),1250);
   if(!calm)raf=requestAnimationFrame(rock)},calm?50:1550)}
-function leap(){ if(mode!=='open')return;mode='leap';cancelAnimationFrame(raf);
+function leap(){ if(mode!=='open')return;$('grp').getAnimations().forEach(a=>a.finish());mode='leap';cancelAnimationFrame(raf);
  const lp=$('lp'),s=performance.now(),a0=parseFloat(($('plank').style.transform.match(/-?[\d.]+/)||[0])[0]),dur=calm?1:1500;
  const y0=-570*Math.sin(a0*Math.PI/180);
  $('sl').style.visibility='hidden';lp.style.visibility='visible';
@@ -177,11 +193,25 @@ function portal(){
  mode='film';const v=$('screen').querySelector('video');if(v)v.play().catch(()=>{});setTimeout(()=>$('again').focus({preventScroll:true}),1100)}
 function again(){const v=$('screen').querySelector('video');if(v){v.pause();v.currentTime=0}
  const sc=$('scene');sc.getAnimations().forEach(a=>a.cancel());$('rider').getAnimations().forEach(a=>a.cancel());sc.classList.remove('on');sc.style.visibility='';
- $('lp').style.visibility='';$('sl').style.visibility='';st.classList.remove('x');B.classList.remove('open','x');$('read').tabIndex=-1;$('open').tabIndex=0;mode='opening';intro(1800);setTimeout(()=>mode='closed',calm?0:1400)}
+ $('lp').style.visibility='';$('sl').style.visibility='';clearTimeout(yt);st.classList.remove('x','y');B.classList.remove('open','x');$('read').tabIndex=-1;$('open').tabIndex=0;mode='opening';intro(1800);setTimeout(()=>mode='closed',calm?0:1400)}
 const read=()=>{if(mode==='open'){$('done').hidden=true;$('write').hidden=false;$("dlg").showModal();$("dlg").scrollTop=0}};
 addEventListener('resize',()=>{if(mode==='film'){const f=document.querySelector('.film').getBoundingClientRect(),W=$('rider').offsetWidth;$('rider').getAnimations().forEach(a=>a.cancel());$('scene').getAnimations().forEach(a=>a.cancel());$('scene').style.clipPath='none';$('rider').style.transform=`translate(${f.left+f.width/2-W/2}px,${f.top-W*.8}px)`}});
 $('open').onclick=open;$('read').onclick=$('read2').onclick=read;$('go').onclick=$('go2').onclick=leap;
 $('again').onclick=()=>{$('scene').style.clipPath='';$('rider').style.transform='';again()};
+/* 배경에 천천히 내리는 별 모양 눈송이 (연하장 뒤) */
+{const cv=$('snow'),g=cv.getContext('2d'),rnd=(a,b)=>a+Math.random()*(b-a);let W=0,Hh=0,fl=[],last=0;
+ const make=y=>{const d=Math.random();return{x:rnd(0,W),y,r:4+8*d*d,v:rnd(11,17)+15*d,o:.2+.26*d,a:rnd(0,3),w:rnd(-.35,.35),s:rnd(8,22),p:rnd(0,6.3),f:rnd(.25,.6)}};
+ const size=()=>{const k=Math.min(1.5,devicePixelRatio||1),w=innerWidth,h=cv.clientHeight||innerHeight;if(w===W&&h===Hh)return;const n=Math.max(26,Math.min(80,Math.round(w*h/11500)));
+  if(W)for(const q of fl){q.x*=w/W;q.y*=h/Hh}W=w;Hh=h;cv.width=w*k;cv.height=h*k;g.setTransform(k,0,0,k,0,0);g.strokeStyle='#fff';g.lineCap='round';
+  while(fl.length<n)fl.push(make(rnd(0,h)));fl.length=n;if(calm)draw(0)};
+ const draw=dt=>{g.clearRect(0,0,W,Hh);
+  for(const q of fl){q.y+=q.v*dt;q.a+=q.w*dt;q.p+=q.f*dt;if(q.y>Hh+16)Object.assign(q,make(-16));
+   const x=q.x+Math.sin(q.p)*q.s,R=q.r;g.globalAlpha=q.o;g.lineWidth=Math.max(1,R*.2);g.beginPath();
+   for(let i=0;i<4;i++){const z=q.a+i*Math.PI/4,c=Math.cos(z)*R*(i%2?.94:1),e=Math.sin(z)*R*(i%2?.94:1);g.moveTo(x-c,q.y-e);g.lineTo(x+c,q.y+e)}g.stroke()}};
+ size();addEventListener('resize',size);
+ if(!calm)requestAnimationFrame(function f(n){requestAnimationFrame(f);if(n-last<30)return;const dt=Math.min(.07,last?(n-last)/1000:0);last=n;if(mode!=='film'&&mode!=='opening'&&(mode!=='open'||n>t0-250))draw(dt)})}
+/* 나중에 나올 그림과 글꼴을 미리 준비해 두면 나타날 때 끊기지 않아요 */
+addEventListener('load',()=>{document.querySelectorAll('img').forEach(i=>i.decode?.().catch(()=>{}));document.fonts?.load('15px "Gowun Dodum"','편지에 이름 쓰기 담장 너머 이야기 보기').catch(()=>{})});
 addEventListener('load',()=>mode==='closed'&&intro(950));
 /* 이름을 편지지 그림에 적어 이미지로 저장 (이름은 어디에도 전송되지 않아요) */
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -191,7 +221,10 @@ async function pic(n){ if(pics[n])return pics[n];
  const a=await fetch(n);if(!a.ok)throw 0;const i=new Image();i.src=URL.createObjectURL(await a.blob());await i.decode();return pics[n]=i}
 /* 위에는 표지, 아래에는 편지. 표지 그림 끝의 겹치는 띠(1207px 아래)가 두 종이색을 이어 줘요 */
 async function whole(l){const v=await pic('cover.webp'),c=document.createElement('canvas'),k=l.width/v.naturalWidth,H=1207;
- c.width=l.width;c.height=Math.round(H*k)+l.height;const g=c.getContext('2d');g.drawImage(l,0,Math.round(H*k));g.drawImage(v,0,0,l.width,v.naturalHeight*k);return c}
+ c.width=l.width;c.height=Math.round(H*k)+l.height;const g=c.getContext('2d');g.drawImage(l,0,Math.round(H*k));g.drawImage(v,0,0,l.width,v.naturalHeight*k);
+ const q=l.width/1670;g.translate(0,Math.round(H*k));g.scale(q,q);g.strokeStyle='#4ea5db';g.lineCap='round';
+ for(const[x,y,r]of BLUE){const a=r*.97,b=a*.667;g.lineWidth=r*.19;g.beginPath();for(const[p,t]of[[0,a],[a,0],[b,b],[b,-b]]){g.moveTo(x-p,y-t);g.lineTo(x+p,y+t)}g.stroke()}
+ return c}
 async function compose(){
  const to=$('to').value.trim(),from=$('from').value.trim(),i=await pic('letter.webp'),c=document.createElement('canvas'),k=i.naturalWidth/1670,F='"Nanum Pen Script",cursive';
  await Promise.race([document.fonts.load(`64px ${F}`,to+from+'가'),new Promise(f=>setTimeout(f,3000))]).catch(()=>{});
