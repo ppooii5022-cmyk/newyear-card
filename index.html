@@ -39,11 +39,11 @@ main{position:fixed;inset:0;display:grid;place-items:center;padding-bottom:64px}
 #plank{transform-origin:50% 86%}#sl,#sr{transform-origin:50% 96%}
 #go{position:absolute;left:3%;right:3%;top:66%;height:32%}
 #lp{visibility:hidden;transform-origin:50% 50%}
-.hint{position:fixed;left:16px;right:16px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;text-align:center}
+.hint{position:fixed;left:16px;right:16px;top:var(--ta,88%);display:flex;justify-content:center;gap:10px;text-align:center}
 .hint button{min-height:48px;padding:0 22px;border-radius:24px;background:#fff;color:var(--night)}
 .hint button.q{background:var(--night);color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff99}
 .hint button{white-space:nowrap}@media(max-width:440px){.hint{left:8px;right:8px;gap:8px}.hint button{padding:0 14px;font-size:15px}}
-.b{display:none}.x .b{display:block}.open .a{display:none}
+.open .hint{top:var(--tb,90%)}.b{display:none}.x .b{display:block}.open .a{display:none}
 dialog{border:0;width:min(92vw,450px);max-height:88dvh;padding:30px 24px 24px;background:var(--cream);color:var(--ink);border-radius:6px;overflow:auto}
 dialog::backdrop{background:#143264d9}
 dialog p{margin:0 0 20px;display:grid;gap:7px;justify-items:start}
@@ -102,7 +102,10 @@ dialog button.q{background:none;color:var(--night);margin-top:6px}
 const VIDEO='';
 const $=i=>document.getElementById(i),B=document.body,st=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fit=()=>{const w=Math.min(innerWidth*.94,(innerHeight-104)*1670/2212,820),c=Math.min(innerWidth*.94,(innerHeight-120)*1.51,940)/w;
- st.style.setProperty('--u',w/1670+'px');st.style.setProperty('--cs',c)};fit();addEventListener('resize',fit);
+ st.style.setProperty('--u',w/1670+'px');st.style.setProperty('--cs',c);
+ /* 안내 글과 버튼을 카드 바로 아래에 */
+ const h=document.querySelector('main').clientHeight,m=(h-64)/2,S=w*2212/1670,put=(n,y)=>B.style.setProperty(n,Math.min(y,h-60)+'px');
+ put('--ta',m+c*S/4+22);put('--tb',m+S/2+22)};fit();addEventListener('resize',fit);
 $('stars').innerHTML=[[1343,157,24],[1581,297,20],[747,376,19],[197,424,19],[1265,516,18]].map(([x,y,r],i)=>`<svg class="s st" style="--x:${x-r*1.1};--y:${y-r*1.1};--w:${r*2.2};animation-delay:${-i*.7}s" viewBox="-17 -17 34 34"><path d="M0-15V15M-15 0H15M-10-10 10 10M10-10-10 10"/></svg>`).join('');
 const L=[[428,533],[547,683],[572,492],[547,452],[265,349],[439,411],[299,450]],
 T=['잠이 오지 않는 밤, 양을 한 마리씩 세어 본 적 있나요? 올해는 잠들려고 세던 양 대신, 꿈을 향해 뛰어오르는 양을 세어 봐요.','옛날 설날에는 담장 너머 세상을 보려고 널을 높이 뛰었대요. 혼자서는 높이 오를 수 없어서, 서로 널을 굴러 주면서요.','올해 넘고 싶은 담장은 무엇인가요? 한 마리씩, 한 걸음씩 — 제가 널을 굴러 줄게요.','담장 너머 풍경이 어땠는지, 꼭 들려주세요.'];
