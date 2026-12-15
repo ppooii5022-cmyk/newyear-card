@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>꿈을 뛰어넘는 양</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap">
+<style>
+:root{color-scheme:light;--u:.22px;--cs:1;--night:#2c57a3;--cream:#fdf6ee;--ink:#0e2a4c;--red:#e5453f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:#fff;font:17px/1.5 "Gowun Dodum","Apple SD Gothic Neo",sans-serif;overflow:hidden;word-break:keep-all}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:4px}
+img{display:block;-webkit-user-drag:none;user-select:none}
+.sky{position:fixed;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:.32}
+main{position:fixed;inset:0;display:grid;place-items:center;padding-bottom:64px}
+.stage{position:relative;width:calc(1670*var(--u));height:calc(2212*var(--u));perspective:calc(5200*var(--u));transform:translateY(-25%) scale(var(--cs));transform-origin:50% 75%;transition:transform 1.5s cubic-bezier(.6,0,.2,1)}
+.open .stage{transform:none}
+.rise{position:absolute;inset:0;transform-style:preserve-3d;animation:rise 1s cubic-bezier(.2,.8,.25,1) both}
+@keyframes rise{from{transform:translateY(70%);opacity:0}}
+.half{position:absolute;left:0;top:50%;width:100%;height:50%;background:100% 100%/100% 100% no-repeat}
+.inner{background-image:url(inner.webp);box-shadow:0 calc(26*var(--u)) calc(60*var(--u)) #0c245266}
+.inner::after{content:"";position:absolute;inset:0;background:#0d2c5e;opacity:.45;transition:opacity 1.2s .3s;pointer-events:none}
+.open .inner::after{opacity:0}
+.flap{transform-origin:50% 0;transform-style:preserve-3d;transform:rotateX(0);transition:transform 1.5s cubic-bezier(.55,0,.25,1)}
+.open .flap{transform:rotateX(180deg)}
+.face{position:absolute;inset:0;width:100%;height:100%;background:0 0/100% 100% no-repeat;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:block}
+.front{background-image:url(front.webp);transform:translateZ(1px)}
+.back{background-image:url(letter.webp);transform:rotateX(180deg) translateZ(1px)}
+.open .front,.stage:not(.x) .back{pointer-events:none}
+.s{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u))}
+#fp{transform-origin:49.9% 50.5%}#fl{transform-origin:28% 95%}#fr{transform-origin:71.5% 95.5%}#mo{visibility:hidden}#mo.up{animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5%) rotate(-2deg)}}
+.hop{transform-origin:50% 100%;animation:hop 3s 2.6s infinite}
+@keyframes hop{0%,62%,100%{transform:none}67%{transform:scale(1.05,.92)}76%{transform:translateY(-34%) scale(.98,1.03)}85%{transform:scale(1.05,.93)}92%{transform:none}}
+.st{stroke:#fff;stroke-width:3.2;stroke-linecap:round;animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(.55) rotate(45deg);opacity:.5}}
+.play{position:absolute;left:0;top:50%;width:100%;height:50%;opacity:0;visibility:hidden;transition:opacity .25s}
+.x .play{opacity:1;visibility:visible}
+.play .s{will-change:transform}
+#plank{transform-origin:50% 86%}#sl,#sr{transform-origin:50% 96%}
+#go{position:absolute;left:3%;right:3%;top:66%;height:32%}
+#lp{visibility:hidden;transform-origin:50% 50%}
+.hint{position:fixed;left:16px;right:16px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;text-align:center}
+.hint button{min-height:48px;padding:0 22px;border-radius:24px;background:#fff;color:var(--night)}
+.hint button.q{background:var(--night);color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff99}
+.hint button{white-space:nowrap}@media(max-width:440px){.hint{left:8px;right:8px;gap:8px}.hint button{padding:0 14px;font-size:15px}}
+.b{display:none}.x .b{display:block}.open .a{display:none}
+dialog{border:0;width:min(92vw,450px);max-height:88dvh;padding:30px 24px 24px;background:var(--cream);color:var(--ink);border-radius:6px;overflow:auto}
+dialog::backdrop{background:#143264d9}
+dialog p{margin:0 0 20px;display:grid;gap:7px;justify-items:start}
+dialog p img{height:auto}
+dialog button{display:block;min-height:48px;width:100%;border-radius:24px;background:var(--night);color:#fff}
+dialog button.q{background:none;color:var(--night);margin-top:6px}
+.name{display:flex;white-space:nowrap;align-items:baseline;gap:10px;margin-bottom:24px;font:30px/1.2 "Nanum Pen Script",cursive}
+.name.from{justify-content:flex-end;margin-bottom:26px;scroll-margin-bottom:90px}
+.name input{font:inherit;color:inherit;flex:0 1 7em;width:0;scroll-margin-bottom:90px;min-height:44px;padding:0 4px;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:#fff7;text-align:center}
+.name input::placeholder{color:#0e2a4c80}.name input:focus{outline:0;border-bottom:3px solid var(--red)}
+#make{position:sticky;bottom:-10px;box-shadow:0 0 0 16px var(--cream)}
+#done img{display:block;margin:auto;max-width:100%;max-height:54dvh;width:auto;height:auto;border-radius:4px;box-shadow:0 4px 18px #0c245233;-webkit-touch-callout:default;user-select:auto}
+#tip{margin:14px 0;font-size:15px;text-align:center;display:block}[hidden]{display:none!important}
+#scene{position:fixed;inset:0;background:var(--cream);color:var(--ink);visibility:hidden;clip-path:circle(0 at 50% 50%);display:grid;place-items:center;overflow:auto;z-index:5}
+.film{position:relative;width:min(92vw,960px,calc((100dvh - 320px)*16/9));min-width:min(92vw,300px);margin-top:96px;opacity:0;transform:translateY(24px);transition:.6s .55s}
+.on .film{opacity:1;transform:none}
+.screen{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#9fcbee url(front.webp) 0 100%/185% auto;display:grid;place-items:center}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0e2a4c}
+.soon{background:var(--night);color:#fff;padding:12px 22px;border-radius:26px;text-align:center;max-width:88%}
+.acts{display:flex;justify-content:center;margin-top:20px}
+.acts button{min-height:48px;padding:0 24px;border-radius:24px;background:var(--night);color:#fff}
+.acts button:focus-visible,dialog button:focus-visible{outline-color:var(--red)}
+#rider{position:fixed;left:0;top:0;transform-origin:0 0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style></head><body>
+<svg class="sky" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<path d="M60 150h190a17 17 0 0 1 0 34H140a17 17 0 0 0 0 34h170M700 90h180a17 17 0 0 1 0 34H780a17 17 0 0 0 0 34h230M640 900h200a17 17 0 0 1 0 34H720a17 17 0 0 0 0 34h110M-10 800h180a17 17 0 0 1 0 34H60a17 17 0 0 0 0 34h200M330 60h120a14 14 0 0 1 0 28h-60"/>
+<path d="M420 190v28m-14-14h28m-24-10 20 20m0-20-20 20M580 820v28m-14-14h28m-24-10 20 20m0-20-20 20M350 930v22m-11-11h22m-19-8 16 16m0-16-16 16M610 50v22m-11-11h22m-19-8 16 16m0-16-16 16"/></svg>
+<main><div class="stage" id="stage"><div class="rise">
+ <div class="half inner"></div>
+ <div class="half flap">
+  <button class="face front" id="open" aria-label="2027 붉은 양의 해 연하장 열기">
+   <span id="stars"></span>
+   <img class="s" id="wt" style="--x:664;--y:747;--w:205" src="stand.webp" alt="">
+   <img class="s" id="fp" style="--x:911.7;--y:765.1;--w:610.5" src="fp.webp" alt="">
+   <img class="s" id="fl" style="--x:919;--y:739.4;--w:187.3" src="fl.webp" alt="">
+   <img class="s" id="fr" style="--x:1299.1;--y:641.2;--w:181.8" src="fr.webp" alt="">
+   <img class="s" id="mo" style="--x:880;--y:150;--w:375" src="leap.webp" alt="">
+   <img class="s hop" style="--x:318;--y:730;--w:212" src="stand.webp" alt="">
+  </button>
+  <button class="face back" id="read" tabindex="-1" aria-label="편지 크게 보고 이름 쓰기"></button>
+ </div></div>
+ <div class="play">
+  <img class="s" id="plank" style="--x:120;--y:907;--w:1425" src="plank.webp" alt="">
+  <img class="s" id="sl" style="--x:165;--y:770;--w:185" src="sl.webp" alt="">
+  <img class="s" id="sr" style="--x:1315;--y:770;--w:182" src="sr.webp" alt="">
+  <button id="go" aria-label="양을 눌러 담장 넘기, 소개 영상으로 이동"></button>
+  <img class="s" id="lp" style="--x:70;--y:704;--w:375" src="leap.webp" alt="">
+ </div></div></main>
+<div class="hint"><span class="a">연하장을 눌러 열어 보세요</span><button class="b q" id="read2">편지에 이름 쓰기</button><button class="b" id="go2">담장 너머 이야기 보기</button></div>
+<dialog id="dlg" aria-label="편지"><form id="write"><label class="name">받는 이 <input id="to" maxlength="10" placeholder="이름" autocomplete="off" enterkeyhint="next"></label><div id="lines"></div><label class="name from">보내는 이 <input id="from" maxlength="10" placeholder="이름" autocomplete="off" enterkeyhint="done"></label><button id="make">편지 완성하기</button><button type="button" class="q" id="close">닫기</button></form>
+<div id="done" hidden><img id="out" alt="표지와 이름을 적은 편지"><p id="tip" role="status"></p><button id="save">사진으로 저장하기</button><button class="q" id="edit">이름 고치기</button><button class="q" id="close2">닫기</button></div></dialog>
+<section id="scene" aria-label="소개 영상"><div class="film"><div class="screen" id="screen"><span class="soon">소개 영상을 준비하고 있어요</span></div><div class="acts"><button id="again">연하장 다시 열기</button></div></div><img id="rider" src="leap.webp" alt=""></section>
+<script>{
+/* 영상이 완성되면 파일 이름을 적으세요. 예: 'intro.mp4' */
+const VIDEO='';
+const $=i=>document.getElementById(i),B=document.body,st=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fit=()=>{const w=Math.min(innerWidth*.94,(innerHeight-104)*1670/2212,820),c=Math.min(innerWidth*.94,(innerHeight-120)*1.51,940)/w;
+ st.style.setProperty('--u',w/1670+'px');st.style.setProperty('--cs',c)};fit();addEventListener('resize',fit);
+$('stars').innerHTML=[[1343,157,24],[1581,297,20],[747,376,19],[197,424,19],[1265,516,18]].map(([x,y,r],i)=>`<svg class="s st" style="--x:${x-r*1.1};--y:${y-r*1.1};--w:${r*2.2};animation-delay:${-i*.7}s" viewBox="-17 -17 34 34"><path d="M0-15V15M-15 0H15M-10-10 10 10M10-10-10 10"/></svg>`).join('');
+const L=[[428,533],[547,683],[572,492],[547,452],[265,349],[439,411],[299,450]],
+T=['잠이 오지 않는 밤, 양을 한 마리씩 세어 본 적 있나요? 올해는 잠들려고 세던 양 대신, 꿈을 향해 뛰어오르는 양을 세어 봐요.','옛날 설날에는 담장 너머 세상을 보려고 널을 높이 뛰었대요. 혼자서는 높이 오를 수 없어서, 서로 널을 굴러 주면서요.','올해 넘고 싶은 담장은 무엇인가요? 한 마리씩, 한 걸음씩 — 제가 널을 굴러 줄게요.','담장 너머 풍경이 어땠는지, 꼭 들려주세요.'];
+$('lines').innerHTML=[[0,1],[2,3],[4,5],[6]].map((g,k)=>`<p role="img" aria-label="${T[k]}">`+g.map(i=>[0,1].map(j=>`<img src="t${i}${j}.webp" alt="" style="width:${LW(i,j)}%">`).join('')).join('')+'</p>').join('');
+function LW(i,j){return L[i][j]/6.9}
+/* 첫 화면: 널뛰기 → 왼쪽 양이 달로 → 기다리던 양이 빈자리에 올라타고 계속 널뛰기 */
+const FA=26,FP=640,rad=Math.PI/180,
+ at=(x,y,a)=>{const c=Math.cos(a*rad),q=Math.sin(a*rad);return[x*c-y*q-x,x*q+y*c-y]},
+ LF=a=>at(-244,50.5,a),RF=a=>at(212.5,-53,a);
+const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+function seat(el,f,a){const[x,y]=f(a);put(el,x,y,a*.3)}
+function air(el,f,a0,a1,a,t,h){const p=f(a0),q=f(a1),y=p[1]+(q[1]-p[1])*t-4*h*t*(1-t);put(el,p[0]+(q[0]-p[0])*t,t<.3?Math.min(y,f(a)[1]):y,(a0+(a1-a0)*t)*.3)}
+function tilt(a){$('fp').style.transform=`rotate(${a}deg)`}
+const T3=3*FP,WS=T3+850,WD=620,L0=WS+WD,Q=720,vis=(i,v)=>$(i).style.visibility=v?'':'hidden';
+let fraf=0,wait=0;
+function pose(T){
+ const up=T>=T3,gone=T>=WS,m=$('mo');
+ vis('fl',!up||gone);vis('wt',!gone);m.style.visibility=up?'visible':'';
+ if(up){const z=Math.min(1,(T-T3)/1250),e=1+2.1*(z-1)**3+1.1*(z-1)**2;
+  m.classList.toggle('up',z===1);
+  m.style.transform=z===1?'':`translate(${-55*(1-e)*u()}px,${533*(1-e)*u()}px) rotate(${-34*(1-z)*Math.cos(z*1.2)}deg) scale(${.6+.4*ez(z)})`
+ }else m.classList.remove('up');
+ const R=(a,t,h)=>{tilt(a);seat($('fl'),LF,a);air($('fr'),RF,FA,0,a,t,h)},
+  Lf=(a,t,h)=>{tilt(a);seat($('fr'),RF,a);air($('fl'),LF,0,FA,a,t,h)};
+ if(T<T3){const k=Math.floor(T/FP),t=T/FP-k,g=ez(t/.2);
+  if(k===0){tilt(0);seat($('fl'),LF,0);air($('fr'),RF,0,0,0,t,95)}
+  else if(k===1)Lf(FA*g,t,120);else R(FA*(1-g),t,135)}
+ else if(T<L0){const a=FA*ez((T-T3)/130);tilt(a);seat($('fr'),RF,a);
+  if(gone){const t=(T-WS)/WD,[x,y]=LF(FA);put($('fl'),-245+(x+245)*t,13+(y-13)*t-4*175*t*(1-t),FA*.3*t)}}
+ else{const n=(T-L0)/Q,k=Math.floor(n)%2,t=n%1,g=ez(t/.2);k?Lf(FA*g,t,115):R(FA*(1-g),t,115)}}
+function stop(){cancelAnimationFrame(fraf);clearTimeout(wait)}
+function intro(d){stop();
+ if(calm){pose(L0);tilt(0);seat($('fl'),LF,0);seat($('fr'),RF,0);return}
+ pose(0);wait=setTimeout(()=>{const s=performance.now();(function f(n){pose(Math.max(0,n-s));fraf=requestAnimationFrame(f)})(s)},d)}
+let mode='closed',raf=0,t0=0;
+const A=4,D=570*Math.sin(A*Math.PI/180),H=135,PH=820,E=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const u=()=>st.clientWidth/1670;
+function put(el,x,y,r){el.style.transform=`translate(${x*u()}px,${y*u()}px) rotate(${r}deg)`}
+function rock(n){ if(mode!=='open')return;
+ const p=((n-t0)/PH)%2,k=p<1?-1:1,t=p%1,a=k*A*(2*E(t/.17)-1),air=D*(1-2*t)-4*H*t*(1-t),sq=-a;
+ $('plank').style.transform=`rotate(${a}deg)`;
+ const gy=570*Math.sin(a*Math.PI/180);
+ if(k<0){put($('sr'),0,Math.min(air,gy),-6*Math.sin(Math.PI*t));put($('sl'),0,-gy,a)}
+ else{put($('sl'),0,Math.min(air,-gy),6*Math.sin(Math.PI*t));put($('sr'),0,gy,a)}
+ raf=requestAnimationFrame(rock)}
+function open(){ if(mode!=='closed')return;mode='opening';B.classList.add('open');
+ setTimeout(()=>{mode='open';stop();st.classList.add('x');B.classList.add('x');$('read').tabIndex=0;$('open').tabIndex=-1;t0=performance.now();
+  if(!calm)raf=requestAnimationFrame(rock)},calm?50:1550)}
+function leap(){ if(mode!=='open')return;mode='leap';cancelAnimationFrame(raf);
+ const lp=$('lp'),s=performance.now(),a0=parseFloat(($('plank').style.transform.match(/-?[\d.]+/)||[0])[0]),dur=calm?1:1500;
+ const y0=-570*Math.sin(a0*Math.PI/180);
+ $('sl').style.visibility='hidden';lp.style.visibility='visible';
+ const X=1279-257,Y=231-851;
+ (function f(n){const t=Math.min(1,(n-s)/dur),e=1-(1-t)**1.6,a=a0+(A-a0)*E(t/.16);
+  $('plank').style.transform=`rotate(${a}deg)`;put($('sr'),0,570*Math.sin(a*Math.PI/180),a);
+  const y=y0*(1-t)+Y*e-330*Math.sin(Math.PI*t)*(1-t*.35);
+  lp.style.transform=`translate(${X*t*u()}px,${y*u()}px) rotate(${-30*(1-t)*Math.cos(t*2)}deg) scale(${.5+.12*Math.min(1,t*2)})`;
+  t<1?requestAnimationFrame(f):setTimeout(portal,calm?0:260)})(s)}
+function portal(){
+ const r=$('lp').getBoundingClientRect(),R=st.getBoundingClientRect(),k=u(),mx=R.left+1279*k,my=R.top+(1105+231)*k,sc=$('scene'),ri=$('rider'),far=Math.hypot(Math.max(mx,innerWidth-mx),Math.max(my,innerHeight-my))+20;
+ if(VIDEO&&!$('screen').querySelector('video')){const v=document.createElement('video');v.src=VIDEO;v.controls=true;v.playsInline=true;v.onerror=()=>v.remove();$('screen').append(v)}
+ sc.style.visibility='visible';sc.classList.add('on');
+ const f=document.querySelector('.film').getBoundingClientRect(),W=Math.min(170,innerWidth*.34);
+ const a=`translate(${r.left}px,${r.top}px)`,tx=f.left+f.width/2-W/2,ty=f.top-24-W*.8;
+ ri.style.width=W+'px';
+ const o={duration:calm?1:1000,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'};
+ ri.animate([{transform:`${a} scale(${r.width/W})`},{transform:`translate(${tx}px,${ty}px) scale(1)`}],o);
+ sc.animate([{clipPath:`circle(${157*k}px at ${mx}px ${my}px)`},{clipPath:`circle(${far}px at ${mx}px ${my}px)`}],o);
+ mode='film';const v=$('screen').querySelector('video');if(v)v.play().catch(()=>{});setTimeout(()=>$('again').focus({preventScroll:true}),1100)}
+function again(){const v=$('screen').querySelector('video');if(v){v.pause();v.currentTime=0}
+ const sc=$('scene');sc.getAnimations().forEach(a=>a.cancel());$('rider').getAnimations().forEach(a=>a.cancel());sc.classList.remove('on');sc.style.visibility='';
+ $('lp').style.visibility='';$('sl').style.visibility='';st.classList.remove('x');B.classList.remove('open','x');$('read').tabIndex=-1;$('open').tabIndex=0;mode='opening';intro(1800);setTimeout(()=>mode='closed',calm?0:1400)}
+const read=()=>{if(mode==='open'){$('done').hidden=true;$('write').hidden=false;$("dlg").showModal();$("dlg").scrollTop=0}};
+addEventListener('resize',()=>{if(mode==='film'){const f=document.querySelector('.film').getBoundingClientRect(),W=$('rider').offsetWidth;$('rider').getAnimations().forEach(a=>a.cancel());$('scene').getAnimations().forEach(a=>a.cancel());$('scene').style.clipPath='none';$('rider').style.transform=`translate(${f.left+f.width/2-W/2}px,${f.top-W*.8}px)`}});
+$('open').onclick=open;$('read').onclick=$('read2').onclick=read;$('go').onclick=$('go2').onclick=leap;
+$('again').onclick=()=>{$('scene').style.clipPath='';$('rider').style.transform='';again()};
+addEventListener('load',()=>mode==='closed'&&intro(950));
+/* 이름을 편지지 그림에 적어 이미지로 저장 (이름은 어디에도 전송되지 않아요) */
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let file=null,url='';const pics={};
+const tip=x=>$('tip').textContent=x,TIP=iOS?'저장하기를 누르고 ‘이미지 저장’을 골라 주세요.':'안 되면 편지 그림을 길게 눌러 저장해 주세요.';
+async function pic(n){ if(pics[n])return pics[n];
+ const a=await fetch(n);if(!a.ok)throw 0;const i=new Image();i.src=URL.createObjectURL(await a.blob());await i.decode();return pics[n]=i}
+/* 위에는 표지, 아래에는 편지 */
+async function whole(l){const v=await pic('cover.webp'),c=document.createElement('canvas'),h=Math.round(v.naturalHeight*l.width/v.naturalWidth);
+ c.width=l.width;c.height=h+l.height;const g=c.getContext('2d');g.drawImage(v,0,0,l.width,h);g.drawImage(l,0,h);return c}
+async function compose(){
+ const to=$('to').value.trim(),from=$('from').value.trim(),i=await pic('letter.webp'),c=document.createElement('canvas'),k=i.naturalWidth/1670,F='"Nanum Pen Script",cursive';
+ await Promise.race([document.fonts.load(`64px ${F}`,to+from+'가'),new Promise(f=>setTimeout(f,3000))]).catch(()=>{});
+ c.width=i.naturalWidth;c.height=i.naturalHeight;const g=c.getContext('2d');g.drawImage(i,0,0);g.scale(k,k);g.fillStyle='#0e2a4c';g.textAlign='center';
+ for(const[t,x,y]of[[to,497.5,222],[from,1327.5,991]]){ if(!t)continue;let z=58;
+  do g.font=`${z}px ${F}`;while(g.measureText(t).width>190&&--z>30);g.fillText(t,x,y,215)}
+ return c}
+$('write').onsubmit=async e=>{e.preventDefault();document.activeElement?.blur();const b=$('make');b.disabled=true;b.textContent='편지를 쓰고 있어요';
+ try{const l=await compose(),c=await whole(l),d=c.toDataURL('image/jpeg',.93),bl=await new Promise((y,n)=>c.toBlob(v=>v?y(v):n(),'image/jpeg',.93));
+  file=new File([bl],'2027-연하장-편지.jpg',{type:'image/jpeg'});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(bl);
+  $('out').src=d;$('read').style.backgroundImage=`url(${l.toDataURL('image/jpeg',.93)})`;$('write').hidden=true;$('done').hidden=false;$('dlg').scrollTop=0;tip(TIP);$('save').focus()
+ }catch{b.textContent='다시 시도해 주세요';b.disabled=false;return}
+ b.disabled=false;b.textContent='편지 완성하기'};
+$('save').onclick=async()=>{
+ if(iOS&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')tip('편지 그림을 길게 눌러 ‘사진에 저장’을 골라 주세요.')}return}
+ const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();tip('저장을 시작했어요. 안 보이면 편지 그림을 길게 눌러 저장해 주세요.')};
+$('edit').onclick=()=>{$('done').hidden=true;$('write').hidden=false;$('to').focus()};
+$('to').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('from').focus()}};
+$('close2').onclick=$('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+}</script></body></html>
