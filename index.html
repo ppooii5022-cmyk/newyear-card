@@ -186,9 +186,9 @@ let file=null,url='';const pics={};
 const tip=x=>$('tip').textContent=x,TIP=iOS?'저장하기를 누르고 ‘이미지 저장’을 골라 주세요.':'안 되면 편지 그림을 길게 눌러 저장해 주세요.';
 async function pic(n){ if(pics[n])return pics[n];
  const a=await fetch(n);if(!a.ok)throw 0;const i=new Image();i.src=URL.createObjectURL(await a.blob());await i.decode();return pics[n]=i}
-/* 위에는 표지, 아래에는 편지 */
-async function whole(l){const v=await pic('cover.webp'),c=document.createElement('canvas'),h=Math.round(v.naturalHeight*l.width/v.naturalWidth);
- c.width=l.width;c.height=h+l.height;const g=c.getContext('2d');g.drawImage(v,0,0,l.width,h);g.drawImage(l,0,h);return c}
+/* 위에는 표지, 아래에는 편지. 표지 그림 끝의 겹치는 띠(1207px 아래)가 두 종이색을 이어 줘요 */
+async function whole(l){const v=await pic('cover.webp'),c=document.createElement('canvas'),k=l.width/v.naturalWidth,H=1207;
+ c.width=l.width;c.height=Math.round(H*k)+l.height;const g=c.getContext('2d');g.drawImage(l,0,Math.round(H*k));g.drawImage(v,0,0,l.width,v.naturalHeight*k);return c}
 async function compose(){
  const to=$('to').value.trim(),from=$('from').value.trim(),i=await pic('letter.webp'),c=document.createElement('canvas'),k=i.naturalWidth/1670,F='"Nanum Pen Script",cursive';
  await Promise.race([document.fonts.load(`64px ${F}`,to+from+'가'),new Promise(f=>setTimeout(f,3000))]).catch(()=>{});
