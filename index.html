@@ -198,17 +198,26 @@ const read=()=>{if(mode==='open'){$('done').hidden=true;$('write').hidden=false;
 addEventListener('resize',()=>{if(mode==='film'){const f=document.querySelector('.film').getBoundingClientRect(),W=$('rider').offsetWidth;$('rider').getAnimations().forEach(a=>a.cancel());$('scene').getAnimations().forEach(a=>a.cancel());$('scene').style.clipPath='none';$('rider').style.transform=`translate(${f.left+f.width/2-W/2}px,${f.top-W*.8}px)`}});
 $('open').onclick=open;$('read').onclick=$('read2').onclick=read;$('go').onclick=$('go2').onclick=leap;
 $('again').onclick=()=>{$('scene').style.clipPath='';$('rider').style.transform='';again()};
+/* 넓은 화면(컴퓨터, 태블릿)에서는 구름과 별을 화면 전체에 고르게 다시 배치 */
+{const sky=document.querySelector('.sky'),phone=sky.innerHTML,C=['M-105-34H65a17 17 0 0 1 0 34H-45a17 17 0 0 0 0 34H110','M-100-17H70a17 17 0 0 1 0 34H-20','M-60-45H45a15 15 0 0 1 0 30H-65a15 15 0 0 0 0 30H85a15 15 0 0 1 0 30H10'],star='M0-15V15M-15 0H15M-10-10 10 10M10-10-10 10';
+ const lay=()=>{const w=innerWidth,h=innerHeight;if(w<700){if(sky.dataset.w){sky.innerHTML=phone;sky.setAttribute('viewBox','0 0 1000 1000');delete sky.dataset.w}return}
+  let seed=11;const R=(a,b)=>a+(seed=seed*16807%2147483647)/2147483647*(b-a),nx=Math.max(4,Math.round(w/235)),ny=Math.max(4,Math.round(h/165)),cw=w/nx,ch=h/ny;let o='',k=0;
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const X=(x+.5+R(-.2,.2))*cw,Y=(y+.5+R(-.2,.2))*ch;
+   if((x+y)%2===0)o+=`<path d="${C[k++%3]}" transform="translate(${X|0} ${Y|0}) scale(${(R(0,1)<.5?-1:1)*.95} .95)"/>`;
+   else o+=`<path d="${star}" transform="translate(${X|0} ${Y|0}) scale(${R(.75,1.15).toFixed(2)})"/>`}
+  sky.setAttribute('viewBox',`0 0 ${w} ${h}`);sky.dataset.w=1;sky.innerHTML=o};
+ lay();addEventListener('resize',lay)}
 /* 배경에 천천히 내리는 별 모양 눈송이 (연하장 뒤) */
 {const cv=$('snow'),g=cv.getContext('2d'),rnd=(a,b)=>a+Math.random()*(b-a);let W=0,Hh=0,fl=[],last=0;
- const make=y=>{const d=Math.random();return{x:rnd(0,W),y,r:4+8*d*d,v:rnd(11,17)+15*d,o:.2+.26*d,a:rnd(0,3),w:rnd(-.35,.35),s:rnd(8,22),p:rnd(0,6.3),f:rnd(.25,.6)}};
- const size=()=>{const k=Math.min(1.5,devicePixelRatio||1),w=innerWidth,h=cv.clientHeight||innerHeight;if(w===W&&h===Hh)return;const n=Math.max(26,Math.min(80,Math.round(w*h/11500)));
+ const make=y=>{const d=Math.random();return{x:rnd(0,W),y,r:(4+8*d*d)*(W<700?1:1.25),v:rnd(11,17)+15*d,o:.2+.26*d,a:rnd(0,3),w:rnd(-.35,.35),s:rnd(8,22),p:rnd(0,6.3),f:rnd(.25,.6)}};
+ const size=()=>{const k=Math.min(1.5,devicePixelRatio||1),w=innerWidth,h=cv.clientHeight||innerHeight;if(w===W&&h===Hh)return;const n=Math.max(26,Math.min(w<700?80:170,Math.round(w*h/11500)));
   if(W)for(const q of fl){q.x*=w/W;q.y*=h/Hh}W=w;Hh=h;cv.width=w*k;cv.height=h*k;g.setTransform(k,0,0,k,0,0);g.strokeStyle='#fff';g.lineCap='round';
   while(fl.length<n)fl.push(make(rnd(0,h)));fl.length=n;if(calm)draw(0)};
  const draw=dt=>{g.clearRect(0,0,W,Hh);
   for(const q of fl){q.y+=q.v*dt;q.a+=q.w*dt;q.p+=q.f*dt;if(q.y>Hh+16)Object.assign(q,make(-16));
    const x=q.x+Math.sin(q.p)*q.s,R=q.r;g.globalAlpha=q.o;g.lineWidth=Math.max(1,R*.2);g.beginPath();
    for(let i=0;i<4;i++){const z=q.a+i*Math.PI/4,c=Math.cos(z)*R*(i%2?.94:1),e=Math.sin(z)*R*(i%2?.94:1);g.moveTo(x-c,q.y-e);g.lineTo(x+c,q.y+e)}g.stroke()}};
- size();addEventListener('resize',size);
+ size();addEventListener('resize',size);if(window.ResizeObserver){const ro=new ResizeObserver(size);ro.observe(cv)}
  if(!calm)requestAnimationFrame(function f(n){requestAnimationFrame(f);if(n-last<30)return;const dt=Math.min(.07,last?(n-last)/1000:0);last=n;if(mode!=='film'&&mode!=='opening'&&(mode!=='open'||n>t0-250))draw(dt)})}
 /* 나중에 나올 그림과 글꼴을 미리 준비해 두면 나타날 때 끊기지 않아요 */
 addEventListener('load',()=>{document.querySelectorAll('img').forEach(i=>i.decode?.().catch(()=>{}));document.fonts?.load('15px "Gowun Dodum"','편지에 이름 쓰기 담장 너머 이야기 보기').catch(()=>{})});
