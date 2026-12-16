@@ -203,6 +203,7 @@ $('again').onclick=()=>{$('scene').style.clipPath='';$('rider').style.transform=
  const lay=()=>{const w=innerWidth,h=innerHeight;if(w<700){if(sky.dataset.w){sky.innerHTML=phone;sky.setAttribute('viewBox','0 0 1000 1000');delete sky.dataset.w}return}
   let seed=11;const R=(a,b)=>a+(seed=seed*16807%2147483647)/2147483647*(b-a),nx=Math.max(4,Math.round(w/235)),ny=Math.max(4,Math.round(h/165)),cw=w/nx,ch=h/ny;let o='',k=0;
   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const X=(x+.5+R(-.2,.2))*cw,Y=(y+.5+R(-.2,.2))*ch;
+   if((x+y)%2===0&&(x+2*y)%3===1)continue;   /* 구름 3개 중 1개는 비워 둠 */
    if((x+y)%2===0)o+=`<path d="${C[k++%3]}" transform="translate(${X|0} ${Y|0}) scale(${(R(0,1)<.5?-1:1)*.95} .95)"/>`;
    else o+=`<path d="${star}" transform="translate(${X|0} ${Y|0}) scale(${R(.75,1.15).toFixed(2)})"/>`}
   sky.setAttribute('viewBox',`0 0 ${w} ${h}`);sky.dataset.w=1;sky.innerHTML=o};
