@@ -209,7 +209,7 @@ $('again').onclick=()=>{$('scene').style.clipPath='';$('rider').style.transform=
   sky.setAttribute('viewBox',`0 0 ${w} ${h}`);sky.dataset.w=1;sky.innerHTML=o};
  lay();addEventListener('resize',lay)}
 /* 배경에 천천히 내리는 별 모양 눈송이 (연하장 뒤) */
-{const cv=$('snow'),g=cv.getContext('2d'),rnd=(a,b)=>a+Math.random()*(b-a);let W=0,Hh=0,fl=[],last=0;
+{const cv=$('snow'),g=cv.getContext('2d'),rnd=(a,b)=>a+Math.random()*(b-a);let W=0,Hh=0,fl=[],last=0,cover=0;
  const make=y=>{const d=Math.random();return{x:rnd(0,W),y,r:(4+8*d*d)*(W<700?1:1.25),v:rnd(11,17)+15*d,o:.2+.26*d,a:rnd(0,3),w:rnd(-.35,.35),s:rnd(8,22),p:rnd(0,6.3),f:rnd(.25,.6)}};
  const size=()=>{const k=Math.min(1.5,devicePixelRatio||1),w=innerWidth,h=cv.clientHeight||innerHeight;if(w===W&&h===Hh)return;const n=Math.max(26,Math.min(w<700?80:170,Math.round(w*h/11500)));
   if(W)for(const q of fl){q.x*=w/W;q.y*=h/Hh}W=w;Hh=h;cv.width=w*k;cv.height=h*k;g.setTransform(k,0,0,k,0,0);g.strokeStyle='#fff';g.lineCap='round';
@@ -219,7 +219,7 @@ $('again').onclick=()=>{$('scene').style.clipPath='';$('rider').style.transform=
    const x=q.x+Math.sin(q.p)*q.s,R=q.r;g.globalAlpha=q.o;g.lineWidth=Math.max(1,R*.2);g.beginPath();
    for(let i=0;i<4;i++){const z=q.a+i*Math.PI/4,c=Math.cos(z)*R*(i%2?.94:1),e=Math.sin(z)*R*(i%2?.94:1);g.moveTo(x-c,q.y-e);g.lineTo(x+c,q.y+e)}g.stroke()}};
  size();addEventListener('resize',size);if(window.ResizeObserver){const ro=new ResizeObserver(size);ro.observe(cv)}
- if(!calm)requestAnimationFrame(function f(n){requestAnimationFrame(f);if(n-last<30)return;const dt=Math.min(.07,last?(n-last)/1000:0);last=n;if(mode!=='film'&&mode!=='opening'&&(mode!=='open'||n>t0-250))draw(dt)})}
+ if(!calm)requestAnimationFrame(function f(n){requestAnimationFrame(f);if(n-last<30)return;const dt=Math.min(.07,last?(n-last)/1000:0);last=n;if(mode!=='film')cover=n;if(n-cover<1500)draw(dt)})   /* 카드와 상관없이 계속 내림. 영상 화면이 배경을 다 덮은 뒤에만 쉼 */}
 /* 나중에 나올 그림과 글꼴을 미리 준비해 두면 나타날 때 끊기지 않아요 */
 addEventListener('load',()=>{document.querySelectorAll('img').forEach(i=>i.decode?.().catch(()=>{}));document.fonts?.load('15px "Gowun Dodum"','편지에 이름 쓰기 담장 너머 이야기 보기').catch(()=>{})});
 addEventListener('load',()=>mode==='closed'&&intro(950));
