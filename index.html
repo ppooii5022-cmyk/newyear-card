@@ -54,6 +54,9 @@ main{position:fixed;inset:0;display:grid;place-items:center;padding-bottom:64px}
 .open .hint{top:var(--tb,90%)}#snd{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:6;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:#ffffff26;color:#fff}
 #snd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}#snd .x{display:none}#snd.ask{animation:ask 1.6s ease-in-out infinite}@keyframes ask{50%{transform:scale(1.15);background:#ffffff55}}#snd.off .w{display:none}#snd.off .x{display:block}
 .film-on #snd{background:#0e2a4c14;color:var(--ink)}
+#back{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:4;height:44px;padding:0 16px 0 10px;border-radius:22px;background:#ffffff26;color:#fff;font-size:15px;gap:2px;align-items:center}
+#back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.x #back{display:flex}
 .b{display:none}.x .b{display:block}.open .a{display:none}
 dialog{border:0;width:min(92vw,450px);max-height:88dvh;padding:30px 24px 24px;background:var(--cream);color:var(--ink);border-radius:6px;overflow:auto}
 dialog::backdrop{background:#143264d9}
@@ -119,6 +122,7 @@ dialog button.q{background:none;color:var(--night);margin-top:6px}
   <img class="s" id="lp" style="--x:70;--y:704;--w:375" src="leap.webp" alt="">
  </div></div></main>
 <button id="snd" aria-pressed="true" aria-label="소리 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+<button id="back" class="b" aria-label="표지로 돌아가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>표지로</button>
 <div class="hint"><span class="a">연하장을 눌러 열어 보세요</span><button class="b q" id="read2">편지에 이름 쓰기</button><button class="b" id="go2">담장 너머 이야기 보기</button></div>
 <dialog id="dlg" aria-label="편지"><form id="write"><label class="name">받는 이 <input id="to" maxlength="10" placeholder="이름" autocomplete="off" enterkeyhint="next"></label><div id="lines"></div><label class="name from">보내는 이 <input id="from" maxlength="10" placeholder="이름" autocomplete="off" enterkeyhint="done"></label><button id="make">편지 완성하기</button><button type="button" class="q" id="close">닫기</button></form>
 <div id="done" hidden><img id="out" alt="표지와 이름을 적은 편지"><p id="tip" role="status"></p><button id="save">사진으로 저장하기</button><button class="q" id="edit">이름 고치기</button><button class="q" id="close2">닫기</button></div></dialog>
@@ -260,7 +264,8 @@ function portal(){
  ri.animate([{transform:`${a} scale(${r.width/W})`},{transform:`translate(${tx}px,${ty}px) scale(1)`}],o);
  sc.animate([{clipPath:`circle(${157*k}px at ${mx}px ${my}px)`},{clipPath:`circle(${far}px at ${mx}px ${my}px)`}],o);
  mode='film';const v=$('screen').querySelector('video');if(v){v.currentTime=0;v.controls=false;clearTimeout(vt);$('screen').classList.remove('go');vt=setTimeout(()=>{v.controls=true;$('screen').classList.add('go');v.play().catch(()=>{})},(calm?0:1000)+WAIT)}setTimeout(()=>$('again').focus({preventScroll:true}),1100)}
-function again(){SFX.paper();setTimeout(()=>BGM.restart(),0);clearTimeout(vt);const v=$('screen').querySelector('video');if(v){v.pause();v.currentTime=0}
+function again(){SFX.paper();{const f=mode!=='open';setTimeout(()=>f?BGM.restart():BGM.go(),0)}   /* 영상을 보고 돌아올 때만 음악을 처음부터 */
+clearTimeout(vt);const v=$('screen').querySelector('video');if(v){v.pause();v.currentTime=0}
  const sc=$('scene');sc.getAnimations().forEach(a=>a.cancel());$('rider').getAnimations().forEach(a=>a.cancel());sc.classList.remove('on');B.classList.remove('film-on');sc.style.visibility='';
  $('lp').style.visibility='';$('sl').style.visibility='';clearTimeout(yt);st.classList.remove('x','y');B.classList.remove('open','x');$('read').tabIndex=-1;$('open').tabIndex=0;mode='opening';intro(1800);setTimeout(()=>mode='closed',calm?0:1400)}
 const read=()=>{if(mode==='open'){$('done').hidden=true;$('write').hidden=false;$("dlg").showModal();$("dlg").scrollTop=0}};
@@ -292,7 +297,7 @@ $('again').onclick=()=>{$('scene').style.clipPath='';$('rider').style.transform=
 /* 나중에 나올 그림과 글꼴을 미리 준비해 두면 나타날 때 끊기지 않아요 */
 addEventListener('load',()=>{document.querySelectorAll('img').forEach(i=>i.decode?.().catch(()=>{}));document.fonts?.load('15px "Gowun Dodum"','편지에 이름 쓰기 담장 너머 이야기 보기').catch(()=>{})});
 {const b=$('snd'),set=v=>{b.classList.toggle('off',!v);b.setAttribute('aria-pressed',v);b.setAttribute('aria-label',v?'소리 끄기':'소리 켜기')};set(SFX.isOn());b.onclick=()=>set(SFX.toggle())}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!['open','go','go2','snd','again','read'].includes(b.id))SFX.pop()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!['open','go','go2','snd','again','read','back'].includes(b.id))SFX.pop()},true);
 $('go2').addEventListener('click',()=>SFX.pop(),true);
 BGM=(()=>{const V=.3,a=new Audio('bgm.mp3');a.loop=true;a.preload='auto';a.setAttribute('playsinline','');let g=null,want=true,fail=false;
  const link=()=>{const ac=SFX.ac();if(g||!ac)return;a.volume=1;try{const n=ac.createMediaElementSource(a);g=ac.createGain();g.gain.value=0;n.connect(g);g.connect(ac.destination)}catch(e){fail=true}};
@@ -336,5 +341,6 @@ $('save').onclick=async()=>{
  const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();tip('저장을 시작했어요. 안 보이면 편지 그림을 길게 눌러 저장해 주세요.')};
 $('edit').onclick=()=>{$('done').hidden=true;$('write').hidden=false;$('to').focus()};
 $('to').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('from').focus()}};
-$('close2').onclick=$('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('close2').onclick=$('back').onclick=()=>{if(mode==='open')again()};
+$('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 }</script></body></html>
