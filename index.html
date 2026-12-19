@@ -68,8 +68,20 @@ dialog button.q{background:none;color:var(--night);margin-top:6px}
 #scene{position:fixed;inset:0;background:var(--cream);color:var(--ink);visibility:hidden;clip-path:circle(0 at 50% 50%);display:grid;place-items:center;overflow:auto;z-index:5}
 .film{position:relative;width:min(92vw,960px,calc((100dvh - 320px)*16/9));min-width:min(92vw,300px);margin-top:96px;opacity:0;transform:translateY(24px);transition:.6s .55s}
 .on .film{opacity:1;transform:none}
+/* 영상 화면 꾸미기: 아이보리 바탕에 표지 요소를 베이지 선으로만 */
+#scene{--line:#d8c6a8}
+.deco{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.deco svg{fill:none;stroke:var(--line);stroke-linecap:round;stroke-linejoin:round}
+.deco .wall{position:absolute;left:0;bottom:0;width:100%;height:150px}
+.deco svg.cl{position:absolute;width:clamp(150px,20vw,260px);stroke-width:2.2}
+.deco svg.tw{position:absolute;width:clamp(18px,2.2vw,28px);stroke-width:2.6;animation:tw 2.6s ease-in-out infinite}
+#moon{position:fixed;border-radius:50%;border:2.5px solid var(--line);box-shadow:inset 0 0 0 9px var(--cream),inset 0 0 0 10.5px #e6d8c2;pointer-events:none;opacity:0;transition:opacity .8s .5s}
+.on #moon{opacity:1}
+.film,.acts{position:relative;z-index:1}
+.screen{box-shadow:0 14px 34px #8a6a3a22}
 .screen{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#9fcbee url(front.webp) 0 100%/185% auto;display:grid;place-items:center}
-.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0e2a4c}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0e2a4c}
+.screen .cov{position:absolute;inset:0;background:url(poster.jpg) 50%/cover;pointer-events:none;transition:opacity .7s;z-index:1}.screen.go .cov{opacity:0}
 .soon{background:var(--night);color:#fff;padding:12px 22px;border-radius:26px;text-align:center;max-width:88%}
 .acts{display:flex;justify-content:center;margin-top:20px}
 .acts button{min-height:48px;padding:0 24px;border-radius:24px;background:var(--night);color:#fff}
@@ -106,10 +118,15 @@ dialog button.q{background:none;color:var(--night);margin-top:6px}
 <div class="hint"><span class="a">연하장을 눌러 열어 보세요</span><button class="b q" id="read2">편지에 이름 쓰기</button><button class="b" id="go2">담장 너머 이야기 보기</button></div>
 <dialog id="dlg" aria-label="편지"><form id="write"><label class="name">받는 이 <input id="to" maxlength="10" placeholder="이름" autocomplete="off" enterkeyhint="next"></label><div id="lines"></div><label class="name from">보내는 이 <input id="from" maxlength="10" placeholder="이름" autocomplete="off" enterkeyhint="done"></label><button id="make">편지 완성하기</button><button type="button" class="q" id="close">닫기</button></form>
 <div id="done" hidden><img id="out" alt="표지와 이름을 적은 편지"><p id="tip" role="status"></p><button id="save">사진으로 저장하기</button><button class="q" id="edit">이름 고치기</button><button class="q" id="close2">닫기</button></div></dialog>
-<section id="scene" aria-label="소개 영상"><div class="film"><div class="screen" id="screen"><span class="soon">소개 영상을 준비하고 있어요</span></div><div class="acts"><button id="again">연하장 다시 열기</button></div></div><img id="rider" src="leap.webp" alt=""></section>
+<section id="scene" aria-label="소개 영상"><div class="deco" aria-hidden="true"><div id="dc"></div><svg class="wall" preserveAspectRatio="none"><defs>
+ <pattern id="roof" width="60" height="150" patternUnits="userSpaceOnUse"><path d="M0 18H60M0 25H60M0 34q15 22 30 0q15 22 30 0" stroke-width="2"/><circle cx="15" cy="39" r="4" stroke-width="1.8"/><circle cx="45" cy="39" r="4" stroke-width="1.8"/></pattern>
+ <pattern id="brick" width="180" height="150" patternUnits="userSpaceOnUse"><g stroke-width="1.8"><rect x="12" y="68" width="30" height="11" rx="3"/><rect x="34" y="86" width="30" height="11" rx="3"/><rect x="96" y="72" width="30" height="11" rx="3"/><rect x="138" y="90" width="30" height="11" rx="3"/></g><path d="M78 128l-4-7M84 127v-8M90 128l4-7M160 136l-3-6M165 135v-7M170 136l3-6" stroke-width="1.8"/></pattern></defs>
+ <rect width="100%" height="150" fill="url(#roof)" stroke="none"/><rect width="100%" height="150" fill="url(#brick)" stroke="none"/><path d="M0 56H4000M0 112H4000" stroke-width="2"/></svg></div><div class="film"><div class="screen" id="screen"><span class="soon">소개 영상을 준비하고 있어요</span></div><div class="acts"><button id="again">연하장 다시 열기</button></div></div><img id="rider" src="leap.webp" alt=""></section>
 <script>{
 /* 영상이 완성되면 파일 이름을 적으세요. 예: 'intro.mp4' */
-const VIDEO='';
+const VIDEO='intro.mp4';
+/* 영상 화면으로 다 바뀐 뒤 재생까지 기다리는 시간(밀리초). 2000 = 2초 */
+const WAIT=2000;
 const $=i=>document.getElementById(i),B=document.body,st=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let U=.22;
 const fit=()=>{const w=Math.min(innerWidth*.94,(innerHeight-104)*1670/2212,820),c=Math.min(innerWidth*.94,(innerHeight-120)*1.51,940)/w;
@@ -168,9 +185,9 @@ function rock(n){ if(mode!=='open')return;
  else{put($('sl'),0,Math.min(air,-gy),6*Math.sin(Math.PI*t));put($('sr'),0,gy,a)}
  raf=requestAnimationFrame(rock)}
 function open(){ if(mode!=='closed')return;mode='opening';stop();B.classList.add('open');
- setTimeout(()=>{mode='open';stop();st.classList.add('x');B.classList.add('x');$('read').tabIndex=0;$('open').tabIndex=-1;t0=performance.now()+1250;yt=setTimeout(()=>st.classList.add('y'),1250);
+ setTimeout(()=>{mode='open';stop();film();st.classList.add('x');B.classList.add('x');$('read').tabIndex=0;$('open').tabIndex=-1;t0=performance.now()+1250;yt=setTimeout(()=>st.classList.add('y'),1250);
   if(!calm)raf=requestAnimationFrame(rock)},calm?50:1550)}
-function leap(){ if(mode!=='open')return;$('grp').getAnimations().forEach(a=>a.finish());mode='leap';cancelAnimationFrame(raf);
+function leap(){ if(mode!=='open')return;$('grp').getAnimations().forEach(a=>a.finish());mode='leap';prime();cancelAnimationFrame(raf);
  const lp=$('lp'),s=performance.now(),a0=parseFloat(($('plank').style.transform.match(/-?[\d.]+/)||[0])[0]),dur=calm?1:1500;
  const y0=-570*Math.sin(a0*Math.PI/180);
  $('sl').style.visibility='hidden';lp.style.visibility='visible';
@@ -180,18 +197,30 @@ function leap(){ if(mode!=='open')return;$('grp').getAnimations().forEach(a=>a.f
   const y=y0*(1-t)+Y*e-330*Math.sin(Math.PI*t)*(1-t*.35);
   lp.style.transform=`translate(${X*t*u()}px,${y*u()}px) rotate(${-30*(1-t)*Math.cos(t*2)}deg) scale(${.5+.12*Math.min(1,t*2)})`;
   t<1?requestAnimationFrame(f):setTimeout(portal,calm?0:260)})(s)}
+/* 영상: 카드가 열리면 준비하고, 버튼을 누른 순간 재생 허락을 받아 둠 (아이폰은 누른 순간에만 소리 재생을 허락해요) */
+/* 구름과 별 배치 (화면 비율 기준 %) */
+{const C=['M10 20H170a17 17 0 0 1 0 34H60a17 17 0 0 0 0 34H220','M10 20H180a17 17 0 0 1 0 34H90','M10 15H130a15 15 0 0 1 0 30H30a15 15 0 0 0 0 30H190'],S='M0-15V15M-15 0H15M-10-10 10 10M10-10-10 10';
+ $('dc').innerHTML=[[3,9,0],[72,6,1],[80,34,2],[-4,40,1],[30,3,2]].map(([x,y,k])=>`<svg class="cl" viewBox="0 0 240 100" style="left:${x}%;top:${y}%"><path d="${C[k]}"/></svg>`).join('')+
+  [[8,26],[24,14],[63,18],[90,14],[94,52],[14,58],[46,7],[85,62]].map(([x,y],i)=>`<svg class="tw" viewBox="-17 -17 34 34" style="left:${x}%;top:${y}%;animation-delay:${-i*.55}s"><path d="${S}"/></svg>`).join('')}
+/* 달: 영상 위에 내려앉는 양 뒤에 둥글게 */
+function moon(){return;const f=document.querySelector('.film').getBoundingClientRect(),W=Math.min(170,innerWidth*.34),m=$('moon'),D=W*1.25;
+ Object.assign(m.style,{width:D+'px',height:D+'px',left:f.left+f.width/2-D/2+'px',top:f.top-24-W*.8+W*.42-D/2+'px'})}
+addEventListener('resize',()=>{if(mode==='film')moon()});
+let vt=0;
+function film(){let v=$('screen').querySelector('video');if(v||!VIDEO)return v;
+ v=document.createElement('video');v.src=VIDEO;v.poster='poster.jpg';v.preload='metadata';v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-label','연하장 소개 영상');const c=document.createElement('div');c.className='cov';v.onerror=()=>{c.remove();v.remove()};$('screen').append(v,c);return v}
+function prime(){const v=film();if(!v)return;v.preload='auto';v.muted=false;const p=v.play();if(p)p.catch(()=>{});v.pause()}
 function portal(){
  const r=$('lp').getBoundingClientRect(),R=st.getBoundingClientRect(),k=u(),mx=R.left+1279*k,my=R.top+(1105+231)*k,sc=$('scene'),ri=$('rider'),far=Math.hypot(Math.max(mx,innerWidth-mx),Math.max(my,innerHeight-my))+20;
- if(VIDEO&&!$('screen').querySelector('video')){const v=document.createElement('video');v.src=VIDEO;v.controls=true;v.playsInline=true;v.onerror=()=>v.remove();$('screen').append(v)}
- sc.style.visibility='visible';sc.classList.add('on');
+ sc.style.visibility='visible';sc.classList.add('on');moon();
  const f=document.querySelector('.film').getBoundingClientRect(),W=Math.min(170,innerWidth*.34);
  const a=`translate(${r.left}px,${r.top}px)`,tx=f.left+f.width/2-W/2,ty=f.top-24-W*.8;
  ri.style.width=W+'px';
  const o={duration:calm?1:1000,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'};
  ri.animate([{transform:`${a} scale(${r.width/W})`},{transform:`translate(${tx}px,${ty}px) scale(1)`}],o);
  sc.animate([{clipPath:`circle(${157*k}px at ${mx}px ${my}px)`},{clipPath:`circle(${far}px at ${mx}px ${my}px)`}],o);
- mode='film';const v=$('screen').querySelector('video');if(v)v.play().catch(()=>{});setTimeout(()=>$('again').focus({preventScroll:true}),1100)}
-function again(){const v=$('screen').querySelector('video');if(v){v.pause();v.currentTime=0}
+ mode='film';const v=$('screen').querySelector('video');if(v){v.currentTime=0;v.controls=false;clearTimeout(vt);$('screen').classList.remove('go');vt=setTimeout(()=>{v.controls=true;$('screen').classList.add('go');v.play().catch(()=>{})},(calm?0:1000)+WAIT)}setTimeout(()=>$('again').focus({preventScroll:true}),1100)}
+function again(){clearTimeout(vt);const v=$('screen').querySelector('video');if(v){v.pause();v.currentTime=0}
  const sc=$('scene');sc.getAnimations().forEach(a=>a.cancel());$('rider').getAnimations().forEach(a=>a.cancel());sc.classList.remove('on');sc.style.visibility='';
  $('lp').style.visibility='';$('sl').style.visibility='';clearTimeout(yt);st.classList.remove('x','y');B.classList.remove('open','x');$('read').tabIndex=-1;$('open').tabIndex=0;mode='opening';intro(1800);setTimeout(()=>mode='closed',calm?0:1400)}
 const read=()=>{if(mode==='open'){$('done').hidden=true;$('write').hidden=false;$("dlg").showModal();$("dlg").scrollTop=0}};
