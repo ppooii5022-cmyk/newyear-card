@@ -54,6 +54,8 @@ main{position:fixed;inset:0;display:grid;place-items:center;padding-bottom:64px}
 .open .hint{top:var(--tb,90%)}#snd{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:6;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:#ffffff26;color:#fff}
 #snd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}#snd .x{display:none}#snd.ask{animation:ask 1.6s ease-in-out infinite}@keyframes ask{50%{transform:scale(1.15);background:#ffffff55}}#snd.off .w{display:none}#snd.off .x{display:block}
 .film-on #snd{background:#0e2a4c14;color:var(--ink)}
+#sndtip{position:fixed;top:max(12px,env(safe-area-inset-top));right:64px;z-index:6;height:44px;display:flex;align-items:center;color:#fff;font-size:15px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
+body:has(#snd.ask) #sndtip,body:has(#snd.off) #sndtip{opacity:1}.film-on #sndtip{color:var(--ink)}
 #back{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:4;height:44px;padding:0 16px 0 10px;border-radius:22px;background:#ffffff26;color:#fff;font-size:15px;gap:2px;align-items:center}
 #back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .x #back{display:flex}
@@ -122,6 +124,7 @@ dialog button.q{background:none;color:var(--night);margin-top:6px}
   <img class="s" id="lp" style="--x:70;--y:704;--w:375" src="leap.webp" alt="">
  </div></div></main>
 <button id="snd" aria-pressed="true" aria-label="소리 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+<span id="sndtip" aria-hidden="true">소리를 켜주세요</span>
 <button id="back" class="b" aria-label="표지로 돌아가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>표지로</button>
 <div class="hint"><span class="a">연하장을 눌러 열어 보세요</span><button class="b q" id="read2">편지에 이름 쓰기</button><button class="b" id="go2">담장 너머 이야기 보기</button></div>
 <dialog id="dlg" aria-label="편지"><form id="write"><label class="name">받는 이 <input id="to" maxlength="10" placeholder="이름" autocomplete="off" enterkeyhint="next"></label><div id="lines"></div><label class="name from">보내는 이 <input id="from" maxlength="10" placeholder="이름" autocomplete="off" enterkeyhint="done"></label><button id="make">편지 완성하기</button><button type="button" class="q" id="close">닫기</button></form>
