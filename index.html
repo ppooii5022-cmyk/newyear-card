@@ -147,6 +147,7 @@ const SFX=(()=>{let ac=null,out=null,on=true,nb=null;try{on=localStorage.getItem
  const wake=()=>{if(!AC)return;if(!ac){ac=new AC();out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
    nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   if(ac.state!=='running')ac.resume().catch(()=>{});hooks.forEach(f=>f())};const hooks=[];
+ document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?ac.suspend().catch(()=>{}):ac.resume().catch(()=>{})});
  ['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,wake,{capture:true,passive:true}));
  const ok=()=>on&&ac&&ac.state==='running'&&!document.hidden;
  const tone=(f0,f1,dur,vol,type='sine',at=0)=>{const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;
@@ -168,7 +169,7 @@ const SFX=(()=>{let ac=null,out=null,on=true,nb=null;try{on=localStorage.getItem
   whoosh(){noise(.9,.16,350,3400,.9);[1047,1319,1568,2093].forEach((f,i)=>tone(f,f*1.003,1.3,.06,'sine',.35+i*.11))} // 휘이익 + 종소리
  };
  const api={};for(const n in play)api[n]=(...a)=>{(window.__sfx=window.__sfx||[]).push(n);if(ok())try{play[n](...a)}catch(e){}};
- api.ac=()=>ac;api.onWake=f=>hooks.push(f);api.toggle=()=>{on=!on;try{localStorage.setItem('sfx',on?'on':'off')}catch(e){}if(on){wake();setTimeout(()=>api.pop(),30)}else hooks.forEach(f=>f());return on};api.isOn=()=>on;return api})();
+ api.ac=()=>ac;api.boot=()=>{if(!AC)return Promise.resolve(false);if(!ac){wake();return new Promise(f=>setTimeout(()=>f(ac.state==='running'),400))}return Promise.resolve(ac.state==='running')};api.onWake=f=>hooks.push(f);api.toggle=()=>{on=!on;try{localStorage.setItem('sfx',on?'on':'off')}catch(e){}if(on){wake();setTimeout(()=>api.pop(),30)}else hooks.forEach(f=>f());return on};api.isOn=()=>on;return api})();
 let U=.22;
 const fit=()=>{const w=Math.min(innerWidth*.94,(innerHeight-104)*1670/2212,820),c=Math.min(innerWidth*.94,(innerHeight-120)*1.51,940)/w;
  U=w/1670;st.style.setProperty('--u',U+'px');st.style.setProperty('--cs',c);
@@ -233,7 +234,7 @@ function rock(n){ if(mode!=='open')return;
 function open(){ if(mode!=='closed')return;SFX.paper();ridx=-1;mode='opening';stop();B.classList.add('open');
  setTimeout(()=>{mode='open';stop();film();st.classList.add('x');B.classList.add('x');$('read').tabIndex=0;$('open').tabIndex=-1;t0=performance.now()+1250;yt=setTimeout(()=>st.classList.add('y'),1250);
   if(!calm)raf=requestAnimationFrame(rock)},calm?50:1550)}
-function leap(){ if(mode!=='open')return;SFX.fly();BGM.rest(1.2);$('grp').getAnimations().forEach(a=>a.finish());mode='leap';prime();cancelAnimationFrame(raf);
+function leap(){ if(mode!=='open')return;SFX.fly();BGM.rest(2.2);$('grp').getAnimations().forEach(a=>a.finish());mode='leap';prime();cancelAnimationFrame(raf);
  const lp=$('lp'),s=performance.now(),a0=parseFloat(($('plank').style.transform.match(/-?[\d.]+/)||[0])[0]),dur=calm?1:1500;
  const y0=-570*Math.sin(a0*Math.PI/180);
  $('sl').style.visibility='hidden';lp.style.visibility='visible';
@@ -302,17 +303,21 @@ addEventListener('load',()=>{document.querySelectorAll('img').forEach(i=>i.decod
 {const b=$('snd'),set=v=>{b.classList.toggle('off',!v);b.setAttribute('aria-pressed',v);b.setAttribute('aria-label',v?'소리 끄기':'소리 켜기')};set(SFX.isOn());b.onclick=()=>set(SFX.toggle())}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!['open','go','go2','snd','again','read','back'].includes(b.id))SFX.pop()},true);
 $('go2').addEventListener('click',()=>SFX.pop(),true);
-BGM=(()=>{const V=.3,a=new Audio('bgm.mp3');a.loop=true;a.preload='auto';a.setAttribute('playsinline','');let g=null,want=true,fail=false;
- const link=()=>{const ac=SFX.ac();if(g||!ac)return;a.volume=1;try{const n=ac.createMediaElementSource(a);g=ac.createGain();g.gain.value=0;n.connect(g);g.connect(ac.destination)}catch(e){fail=true}};
- let iv=0;const fade=(v,t=.8)=>{const ac=SFX.ac();if(!g){clearInterval(iv);const s0=a.volume,n0=performance.now();iv=setInterval(()=>{const k=Math.min(1,(performance.now()-n0)/(t*1000));a.volume=s0+(v-s0)*k;if(k>=1)clearInterval(iv)},40);return}const n=ac.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(v,n+t)};
- const go=()=>{if(!want||!SFX.isOn()||document.hidden||mode==='film'||mode==='leap')return;$('snd').classList.remove('ask');if(!a.paused)return;link();if(a.paused)a.play().then(()=>fade(V,1.6)).catch(()=>{})};
- const rest=(t=.6)=>{fade(0,t);setTimeout(()=>{if(!(want&&SFX.isOn()&&mode!=='film'&&mode!=='leap'))a.pause()},t*1000+60)};
- SFX.onWake(()=>SFX.isOn()?go():rest(.2));
- /* 열자마자 재생 시도. 브라우저가 막으면 첫 터치 때 시작하고, 그동안 스피커 버튼이 살짝 반짝여요 */
- const auto=()=>{if(!SFX.isOn()||!a.paused)return;a.volume=0;a.play().then(()=>fade(V,1.6)).catch(()=>{if(a.paused)$('snd').classList.add('ask')})};
+BGM=(()=>{const V=.3;let buf=null,src=null,g=null,at=0,off=0,tok=0,loading=null;
+ /* 음악을 소리 엔진에 직접 올려서 영상 재생과 부딪히지 않고, 언제나 천천히 줄어들어요 */
+ const load=()=>{const ac=SFX.ac();if(!ac||buf||loading)return loading;loading=fetch('bgm.mp3').then(r=>r.arrayBuffer()).then(d=>new Promise((y,n)=>ac.decodeAudioData(d,y,n))).then(b=>{buf=b;g=window.__bgm=ac.createGain();g.gain.value=0;g.connect(ac.destination);go()}).catch(()=>{loading=null});return loading};
+ const fade=(v,t)=>{const ac=SFX.ac(),n=ac.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(v,n+t)};
+ const ok=()=>SFX.isOn()&&!document.hidden&&mode!=='film'&&mode!=='leap';
+ const go=()=>{const ac=SFX.ac();if(!ac||!ok())return;if(!buf){load();return}if(ac.state!=='running')return;$('snd').classList.remove('ask');tok++;
+  if(src){fade(V,1.2);return}
+  src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g);at=ac.currentTime-off;src.start(0,off%buf.duration);fade(V,1.6)};
+ const halt=()=>{if(!src)return;const ac=SFX.ac();off=(ac.currentTime-at)%buf.duration;try{src.stop()}catch(e){}src.disconnect();src=null};
+ const rest=(t=.6)=>{if(!src)return;const k=++tok;fade(0,t);setTimeout(()=>{if(k===tok&&!ok())halt()},t*1000+80)};
+ SFX.onWake(()=>SFX.isOn()?go():rest(.3));
+ /* 열자마자 재생 시도. 브라우저가 막으면 첫 터치 때 시작하고, 그동안 스피커 버튼이 반짝여요 */
+ const auto=()=>SFX.boot().then(run=>{load();if(run)go();else if(SFX.isOn())$('snd').classList.add('ask')});
  if(document.readyState==='complete')auto();else addEventListener('load',auto);
- document.addEventListener('visibilitychange',()=>document.hidden?a.pause():go());
- return{go,rest,restart(){a.currentTime=0;go()}}})();
+ return{go,rest,restart(){tok++;halt();off=0;go()}}})();
 addEventListener('load',()=>mode==='closed'&&intro(950));
 /* 이름을 편지지 그림에 적어 이미지로 저장 (이름은 어디에도 전송되지 않아요) */
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
