@@ -136,8 +136,8 @@ dialog button.q{background:none;color:var(--night);margin-top:6px}
 <script>{
 /* 영상이 완성되면 파일 이름을 적으세요. 예: 'intro.mp4' */
 const VIDEO='intro.mp4';
-/* 영상 화면으로 다 바뀐 뒤 재생까지 기다리는 시간(밀리초). 2000 = 2초 */
-const WAIT=2000;
+/* 영상 화면으로 다 바뀐 뒤 재생까지 기다리는 시간(밀리초). 1000 = 1초 */
+const WAIT=1000;
 const $=i=>document.getElementById(i),B=document.body,st=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* 효과음: 파일 없이 브라우저에서 직접 만들어요. 화면을 한 번 누른 뒤부터 소리가 나요(브라우저 규칙). */
 /* 배경음악: 화면을 처음 누르면 작게 흐르고, 영상 화면에서는 쉬어요. 표지로 돌아오면 처음부터. */
