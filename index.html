@@ -349,6 +349,6 @@ $('save').onclick=async()=>{
  const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();tip('저장을 시작했어요. 안 보이면 편지 그림을 길게 눌러 저장해 주세요.')};
 $('edit').onclick=()=>{$('done').hidden=true;$('write').hidden=false;$('to').focus()};
 $('to').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('from').focus()}};
-$('close2').onclick=$('back').onclick=()=>{if(mode==='open')again()};
-$('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('back').onclick=()=>{if(mode==='open')again()};
+$('close2').onclick=$('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 }</script></body></html>
